@@ -1,10 +1,7 @@
-Saltpine Isles
+Saltpine Isles, the public site
 Copyright 2026 Mechanacor3 (https://github.com/saltpine-isles)
 
-The base game is licensed under the Apache License 2.0: LICENSE beside this file.
+What is in this repository is licensed under the Apache License 2.0: LICENSE beside this file.
 
-The folder site/art/ is not. It holds the models, the patterns, the Modelled and Simple looks, the walk, the wardrobe, the
-workshop and the games, under the PolyForm Noncommercial License 1.0.0:
-LICENSE-ART.md, and site/art/LICENSE.md and NOTICE.txt. The same goes for tools/materials/, the programs that paint the patterns.
-
-The recordings in site/sound/ were published by their makers under CC0, free of rights.
+engine/ and art/ are repositories of their own. The engine is under the same license. The art part is not: it is under the
+PolyForm Noncommercial License 1.0.0, see LICENSE.md and NOTICE.txt there.

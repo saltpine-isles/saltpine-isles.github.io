@@ -3,59 +3,53 @@ on:
   push:
     branches: [main]
   pull_request:
-permissions:
-  contents: read
+permissions: {contents: read}
 jobs:
+  # the engine and the art in the very versions named here, together
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       matrix:
-        part: [rules, looks, realm, fields, hills, ai]
+        run:
+          - cd engine && ONLY=rules node test/test.mjs -q
+          - cd engine && ONLY=looks node test/test.mjs -q
+          - cd engine && ONLY=realm node test/test.mjs -q
+          - cd engine && ONLY=fields node test/test.mjs -q
+          - cd engine && ONLY=hills node test/test.mjs -q
+          - cd engine && ONLY=ai node test/test.mjs -q
+          - cd engine && node test/base.mjs
+          - cd engine && PART=1/1 node test/harm.mjs
+          - node art/test/run.mjs engine
     steps:
       - uses: actions/checkout@v4
+        with: {submodules: true}
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node test/test.mjs -q
-        env: {ONLY: "${{ matrix.part }}"}
-  server:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - run: node test/host.mjs
-      - run: node test/server.mjs
-      - run: node test/base.mjs
-      - run: docker build -f server/Dockerfile .
-  strangers:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      matrix:
-        part: [1/4, 2/4, 3/4, 4/4]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - run: node test/harm.mjs
-        env: {PART: "${{ matrix.part }}"}
+      - run: ${{ matrix.run }}
   publish:
     if: github.event_name == 'push'
-    needs: [test, server, strangers]
+    needs: test
     runs-on: ubuntu-latest
     permissions: {pages: write, id-token: write}
     environment: {name: github-pages, url: "${{ steps.out.outputs.page_url }}"}
     concurrency: pages
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
+        with: {fetch-depth: 0, submodules: true}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
       # the version before stays, for pages that are still open
       - env: {BEFORE: "${{ github.event.before }}"}
         run: |
-          if git worktree add ../before "$BEFORE" && [ -f ../before/site/js/config.mjs ] && grep -q '^export const pages=' ../before/site/js/config.mjs
-          then node tools/publish.mjs ../out ../before/site site; else node tools/publish.mjs ../out site; fi
+          node engine/tools/join.mjs ../now art
+          before=
+          if git worktree add ../before "$BEFORE"; then
+            if [ -f ../before/site/js/config.mjs ]; then before=../before/site
+            elif git -C ../before submodule update --init; then node ../before/engine/tools/join.mjs ../old ../before/art && before=../old
+            fi
+          fi
+          node engine/tools/publish.mjs ../out $before ../now
       - uses: actions/upload-pages-artifact@v3
         with: {path: ../out}
       - id: out

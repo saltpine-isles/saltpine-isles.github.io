@@ -1,9 +1,3 @@
 node_modules/
 *.log
 .DS_Store
-site/packs/
-site/art/workshop/masters/
-.env
-data/
-/packs/*
-!/packs/README.md
