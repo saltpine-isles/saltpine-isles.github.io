@@ -1,0 +1,11 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saltpine Isles • Sounds</title><link rel=icon type=image/svg+xml href=icon.svg>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10252d;color:#f3ead2;font:15px system-ui;--gold:#f4c575;--dim:#adc1bf}
+main{max-width:860px;margin:0 auto;padding:26px 20px 60px}h1{font:bold 30px Georgia;color:var(--gold);margin:0 0 6px}h2{font:22px Georgia;color:var(--gold);margin:28px 0 10px}p{line-height:1.5;color:#cedbd2;margin:6px 0}
+button{background:#1f3f49;border:1px solid #47646b;border-radius:6px;color:inherit;font:600 14px system-ui;height:44px;padding:0 12px;cursor:pointer}button:hover{background:#29515c;border-color:#95afa3}button.on{background:#4a4227;color:#ffe1a0;border-color:var(--gold)}
+.beast{display:grid;grid-template-columns:90px 1fr;gap:8px 14px;align-items:start;padding:12px 0;border-top:1px solid #2b4a52}.beast>b{font-size:17px;line-height:44px;color:var(--gold)}
+.takes{display:grid;gap:6px}.take{display:grid;grid-template-columns:1fr 150px;gap:6px}.take button:first-child{text-align:left}.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.sound{display:grid;grid-template-columns:110px 1fr 1fr;gap:6px 18px;align-items:center;background:#132c34;border:1px solid #2b4a52;border-radius:8px;padding:14px;margin-top:14px}.sound input[type=range]{width:100%;accent-color:var(--gold)}.sound a{display:none}
+</style>
+<main><h1>Sounds</h1><p>Press to listen. For the animals, choose the one you like best: the game uses it at once in this browser.</p><div id=controls></div><h2>Animals</h2><div id=beasts></div><h2>Everything else</h2><p>These are made while you listen, so no two are quite the same.</p><div class=all id=all></div></main>
+<script type=module src=js/pages/sounds.mjs></script></html>

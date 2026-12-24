@@ -1,0 +1,62 @@
+name: Test and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        part: [rules, looks, realm, fields, hills, ai]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node test/test.mjs -q
+        env: {ONLY: "${{ matrix.part }}"}
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node test/host.mjs
+      - run: node test/server.mjs
+      - run: node test/base.mjs
+      - run: docker build -f server/Dockerfile .
+  strangers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        part: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node test/harm.mjs
+        env: {PART: "${{ matrix.part }}"}
+  publish:
+    if: github.event_name == 'push'
+    needs: [test, server, strangers]
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.out.outputs.page_url }}"}
+    concurrency: pages
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      # the version before stays, for pages that are still open
+      - env: {BEFORE: "${{ github.event.before }}"}
+        run: |
+          if git worktree add ../before "$BEFORE" && [ -f ../before/site/js/config.mjs ] && grep -q '^export const pages=' ../before/site/js/config.mjs
+          then node tools/publish.mjs ../out ../before/site site; else node tools/publish.mjs ../out site; fi
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: ../out}
+      - id: out
+        uses: actions/deploy-pages@v4
