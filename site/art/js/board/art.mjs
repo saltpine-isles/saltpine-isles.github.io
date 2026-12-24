@@ -143,7 +143,7 @@ async function showHomes(){
   for(let h;b&&quality.style!='simple'&&(h=next());){
    // a town of many different houses keeps smaller pictures
    const p=pics[h.pic],n=wanted.length,fine=n>48?2:n>20?3:4,v=[],of={plot:bases[h.design.base].plot,make:build(h.design,{sails:!turning(h.design.base)}),smoke:smokeOf(h.design)}
-   for(const k of [0,1,2,3]){v.push(S.painted(b,of,k,p,fine));await new Promise(r=>setTimeout(r))}
+   for(const k of [0,1,2,3]){v.push(S.painted(b,of,k,p,fine));await held;await new Promise(r=>setTimeout(r))}
    if(quality.style=='simple')break
    if(turning(h.design.base))for(const p of v)p.sails=true
    art[h.pic]={...v[0],views:v};own.by.set(h.key,h);own.coming.delete(h.key);own.coming.n++;tidy(art,wanted);own.n++;told?.('homes')
@@ -156,6 +156,10 @@ async function showHomes(){
 const atBench=()=>bench??=import('../models/stage.mjs').then(async S=>{const l=await S.loadSkins();if(!l.length)return null;const b=new S.Stage(document.createElement('canvas'));b.dress(l);return b}).catch(()=>null)
 
 // --- the modelled style: buildings painted here, from their models ------------------------------------
+// While a page lies over the board nothing is painted here (halt), or the walk under way would stutter. What is still
+// missing is painted when one comes back.
+let held=null
+export const halt=on=>{if(on){if(!held){let open;held=new Promise(r=>open=r);held.open=open}}else{held?.open();held=null}}
 // The board asks for a picture by what it shows (modelled) and draws it once it is there. What it needs now is
 // painted first; the other sides follow when the browser has nothing better to do, so the camera can turn.
 let models=null,wake=null
@@ -176,7 +180,7 @@ async function paintModels(){
  try{
   await listed;const S=await import('../models/stage.mjs'),b=await atBench();let since=performance.now(),burst=0
   // on a slow machine a rest lasts a whole slow frame: then the next burst may take half as long as that
-  const pause=async()=>{const t=performance.now();await rest();since=performance.now();burst=Math.min(200,(since-t)*.5)}
+  const pause=async()=>{await held;const t=performance.now();await rest();since=performance.now();burst=Math.min(200,(since-t)*.5)}
   // the Painted style takes only what lies at the shore and the ornaments (the jobs it has) from here: nobody painted them
   const shore=()=>quality.style=='painted'&&[...extras].find(([k])=>ashore(k))
   for(let j;quality.style=='model'?jobs.size||extras.size||(j=spare()):shore()||jobs.size;){

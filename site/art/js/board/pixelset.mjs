@@ -100,7 +100,7 @@ export function frame(name,k=0,{whole=false}={}){
  const p=pics[name],m=p.model(k),out=m.done({crop:p.crop&&!whole,line:p.line});return out
 }
 
-// --- in the browser: sprites for view.mjs ---------------------------------------------------------
+// --- in the browser: sprites for island.mjs ---------------------------------------------------------
 // A sprite: {px: true, img, w, h, ax, ay (its foot), k (board units a pixel), top}
 const made=new Map(),hand=new Map()
 const SCALE=80/TW

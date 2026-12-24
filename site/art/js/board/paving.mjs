@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 · Copyright 2026 Mechanacor3 (https://github.com/saltpine-isles)
-// Gravel and cobbles over the dirt road's own pictures, for the boards seen from the side (view.mjs). The walk paints
+// Gravel and cobbles over the dirt road's own pictures, for the boards seen from the side (island.mjs). The walk paints
 // the same thing on its ground (scene3d.mjs, LFS); keep the two alike. A tile keeps the shape its dirt picture has, a
 // painter's or the pixel one: this only lays a better surface over it.
 //

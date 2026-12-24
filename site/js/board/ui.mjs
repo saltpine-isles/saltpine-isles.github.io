@@ -9,7 +9,7 @@ import {play,call,around,controls,wire,lately,hush} from '../sound/sound.mjs'
 import {roof} from '../pages/panes.mjs'
 import {offers} from '../config.mjs'
 import {round,voiceAt,changes} from '../sound/hear.mjs'
-import {loadArt,loadHomes,loadPeople,settled,files,src,quality,setStyle,styles,art,iconURL,crafted as shelf,wearing,bases,artful} from './looks.mjs'
+import {loadArt,loadHomes,loadPeople,settled,files,src,quality,setStyle,styles,art,iconURL,crafted as shelf,wearing,bases,artful,halt,awaited} from './looks.mjs'
 const {buildings,goods,tiers,levels,BEACON,SHIP,W,H,xy,near,size}=R
 const $=id=>document.getElementById(id),sea=$('sea'),map=$('map'),menuEl=$('menu')
 const esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))
@@ -64,18 +64,20 @@ function connect(){
  const mine_=stream;stream.onerror=()=>{ready=false;$('crew').textContent='Reconnecting…';if(mine_.readyState==2)setTimeout(()=>stream===mine_&&connect(),2000)}
 }
 // --- one window: the board, the board from above, and the pages that lie over it (panes.mjs) ------------------------
+let calm=0,drawnAt=0 // drawnAt: when the curtain was last drawn
+const veil=()=>{calm=0;drawnAt=performance.now();$('curtain').hidden=false}
 let owed=false // something came in while a page lay over the board
 if(!artful){$('views').hidden=true;document.body.classList.add('bare')} // one view needs no bar
-const house=roof($('views'),$('over'),{cover(on){hush(on);if(on){popup.hidden=true;stroke=null;for(const d of ['worlds','settings','info-box','looks'])$(d).hidden=true}else if(owed)take(true)},
+const house=roof($('views'),$('over'),{cover(on){hush(on);halt(on);if(!on&&!v.plain&&awaited())veil();if(on){popup.hidden=true;stroke=null;for(const d of ['worlds','settings','info-box','looks'])$(d).hidden=true}else if(owed)take(true)},
  // which board: the game's own, or the one from above that was shown last. The art style stays as it is, so this is quick
  board(k,at){
   if(k&&s){
    if(k=='above'&&!v.plain)v.plain=localStorage.getItem('saltpine.above')=='facts'?'facts':'flat'
-   else if(k=='game'&&v.plain&&artful){const was=localStorage.getItem('saltpine.below');v.plain='';localStorage.removeItem('saltpine.below');if(was&&was!=quality.style&&was in styles)setArtStyle(was);else if(quality.style!='simple'){calm=0;drawnAt=performance.now();$('curtain').hidden=false}}
+   else if(k=='game'&&v.plain&&artful){const was=localStorage.getItem('saltpine.below');v.plain='';localStorage.removeItem('saltpine.below');if(was&&was!=quality.style&&was in styles)setArtStyle(was);else if(quality.style!='simple')veil()}
    v.flat=!!v.plain;localStorage.setItem('saltpine.plain',v.plain);setMode()
   }
   house.mark(v.plain&&artful?'above':'game')
-  if(at=='arrived'&&s?.co[me]){home();toast('The village is yours. Walk, at the top, takes you back into its streets',true)}
+  if(at=='arrived'&&s?.co[me]){home();if(!v.plain)veil();toast('The village is yours. Walk, at the top, takes you back into its streets',true)}
  }})
 connect()
 addEventListener('saltpine-trouble',e=>toast('Trouble: '+e.detail,true))
@@ -1285,7 +1287,7 @@ function setLook(k){
 function setArtStyle(style){
  setStyle(style)
  if(style!='simple')loadArt(()=>{lastHTML='';artFresh=true;panel()})
- if(style!='simple'){calm=0;drawnAt=performance.now();$('curtain').hidden=false}
+ if(style!='simple')veil()
  lastHTML='';artFresh=true;panel()
 }
 // self-test, once per browser: if the Islands view runs below about five frames a second,
@@ -1326,7 +1328,7 @@ map.onclick=e=>{
  if(i>=0)tool?.name=='sail'?sailTo(i):center(i)
 }
 loadArt(()=>{lastHTML='';artFresh=true;panel()})
-let hudAt=0,mapWas=null,calm=0,drawnAt=0 // drawnAt: when the curtain was last drawn
+let hudAt=0,mapWas=null
 function frame(t){
  requestAnimationFrame(frame) // first, so that a mistake further down costs a frame and never the board
  if(s&&mapWas!==detailMap()){mapWas=detailMap();setMode()} // Sail in hand shows the whole world in the corner

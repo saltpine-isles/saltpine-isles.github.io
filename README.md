@@ -53,7 +53,7 @@ for n in 1 2 3 4; do PART=$n/4 node test/harm.mjs & done; wait   # world files t
 for p in rules looks realm fields hills ai; do ONLY=$p node test/test.mjs -q & done; wait
 ```
 
-`fields` and `hills` each play a whole game, from landfall to the Great Beacon. `test/tabs.mjs` checks two tabs in a real browser.
+`fields` and `hills` each play a whole game, from landfall to the Great Beacon. In a real browser, `test/tabs.mjs` checks two tabs and `test/arrive.mjs` the way in by sea.
 
 ## License
 
@@ -63,7 +63,6 @@ The base game is open source. The art, the walk and the workshop are free for an
 |---|---|
 | **The base game**: rules, islands, companies, host, server, and the two boards seen from above. Everything not named below | [Apache License 2.0](LICENSE) |
 | **The art part**: the models and patterns, the Modelled and Simple looks, the walk, the wardrobe, the workshop, the games. `site/art/`, and `tools/materials/` which paints the patterns | [PolyForm Noncommercial 1.0.0](LICENSE-ART.md): play it, host it, change it and share it, but not for money |
-| **Four files of the board**, `view`, `life`, `terrain` and `motion` in `site/js/board/`, which still hold both the plain boards and the slanted one. They will be taken apart, and the plain half goes to Apache | PolyForm Noncommercial 1.0.0, for now |
 | **The recordings** in `site/sound/` | CC0, see [CREDITS.md](CREDITS.md) |
 
 The base game runs without the art: delete `site/art/`, set `art=null` in `site/js/config.mjs`, and play on the Flat and Facts boards. A server does it with `ART=0`.

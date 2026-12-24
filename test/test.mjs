@@ -21,7 +21,7 @@ import {Games,kinds as gameKinds,levels as gameLevels,levelHow,ARENA,flown,GATHE
 import {bouts,hurt,lost,bound,aimed} from '../site/art/js/games/serpent.mjs'
 import {place as hallPlace,course} from '../site/art/js/walk/grounds.mjs'
 import {clean as cleanWalker,plain as plainLook} from '../site/art/js/models/people.mjs'
-import {veil} from '../site/js/board/motion.mjs'
+import {veil} from '../site/art/js/board/motion.mjs'
 import {Store} from '../site/js/host/store.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -846,7 +846,7 @@ if(!only||only=='looks'){
  console.log('Sounds ok · '+Object.keys(voices).length+' voices')
 }
 // --- a building can stand half in sight, its own tile still uncharted and so on no island: the panels must bear that
-for(const f of ['js/board/ui.mjs','js/board/view.mjs','js/board/flat.mjs','js/board/life.mjs','art/js/walk/walk.mjs','js/world/town.mjs'])assert.ok(!/isles\[s\.isle\[[^\]]+\]\]\.owner/.test(fs.readFileSync('site/'+f,'utf8')),f+' asks the owner of an island that may be uncharted: use ?.owner')
+for(const f of ['js/board/ui.mjs','js/board/view.mjs','art/js/board/island.mjs','js/board/flat.mjs','js/board/life.mjs','art/js/walk/walk.mjs','js/world/town.mjs'])assert.ok(!/isles\[s\.isle\[[^\]]+\]\]\.owner/.test(fs.readFileSync('site/'+f,'utf8')),f+' asks the owner of an island that may be uncharted: use ?.owner')
 // --- every company has a color of its own, however many join, and an old save that ran out of them is put right
 {
  const s=fresh(SEED);for(let k=0;k<30;k++)act(s,{kind:'join',name:'C'+k});const all=()=>Object.values(s.co).map(c=>c.color);assert.equal(new Set(all()).size,all().length);assert.ok(all().every(c=>/^#[0-9a-f]{6}$/.test(c)))

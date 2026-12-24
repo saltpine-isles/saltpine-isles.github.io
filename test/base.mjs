@@ -11,7 +11,7 @@ assert.ok(!fs.existsSync(tmp+'/site/art'))
  assert.equal(read('site/LICENSE.txt'),read('LICENSE'));assert.match(read('LICENSE'),/Apache License\s+Version 2\.0/);for(const f of ['LICENSE-ART.md','tools/materials/LICENSE.md'])assert.equal(read(f),read('site/art/LICENSE.md'),f);assert.match(read('site/art/LICENSE.md'),/^# PolyForm Noncommercial License 1\.0\.0/)
  for(const f of ['site/art/NOTICE.txt','tools/materials/NOTICE.txt'])assert.match(read(f),/^Required Notice: Copyright \d{4} /)
  for(const f of [...all('site/art'),...all('tools/materials')])if(/\.(mjs|py|html)$/.test(f))assert.ok(read(f).slice(0,300).includes(line),f+' does not say its license')
- for(const f of all('site/js'))if(f.endsWith('.mjs')){assert.equal(read(f).includes(line),/board\/(view|life|terrain|motion)\.mjs$/.test(f),f+': whose is it?');assert.ok(!/(from|import)\s*\(?\s*['"`][^'"`]*\bart\//.test(read(f)),f+' leans on the art part')}
+ for(const f of all('site/js'))if(f.endsWith('.mjs')){assert.ok(!read(f).includes(line),f+' is base game, and says it is not');assert.ok(!/(from|import)\s*\(?\s*['"`][^'"`]*\bart\//.test(read(f)),f+' leans on the art part')}
  const out=tmp+'/out';execFileSync(process.execPath,[path.join(root,'tools/publish.mjs'),out,path.join(root,'site')]);const v=out+'/v/'+fs.readdirSync(out+'/v')[0]
  for(const f of ['LICENSE.txt','NOTICE.txt','art/LICENSE.md','art/NOTICE.txt'])assert.equal(fs.readFileSync(v+'/'+f,'utf8'),read('site/'+f))
 }

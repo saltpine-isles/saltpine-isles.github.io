@@ -6,7 +6,4 @@ The base game is licensed under the Apache License 2.0: LICENSE.txt beside this 
 The folder art/ is not. It holds the models, the patterns, the Modelled and Simple looks, the walk, the wardrobe, the
 workshop and the games, under the PolyForm Noncommercial License 1.0.0: art/LICENSE.md and art/NOTICE.txt.
 
-The same license holds for four files of the base game for now, js/board/view.mjs, life.mjs, terrain.mjs and
-motion.mjs, which also draw the slanted board. Each file says so in its first line.
-
 The recordings in sound/ were published by their makers under CC0, free of rights.

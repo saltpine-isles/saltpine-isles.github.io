@@ -6,7 +6,7 @@
 // tight for the coastline, wide for water depth (shallows hug the islands) and medium for fog
 // (uncharted sea fades out instead of ending in hard black blocks).
 //
-// The coast only ever grows outward. Land tiles are never covered. view.mjs draws grass under
+// The coast only ever grows outward. Land tiles are never covered. island.mjs draws grass under
 // every coastal sea tile too, and this texture leaves it showing out to a smooth contour of the
 // blurred land (GRASS) that runs just outside the corners of the tile staircase, so a diagonal
 // shore reads as a straight or gently curved line. Beyond that come dry and wet sand to the
@@ -165,7 +165,7 @@ export function beach(W,H,x,y,ux,uy){
  return null
 }
 
-// a charted sea tile with land on any of its eight sides: view.mjs draws grass under it, which
+// a charted sea tile with land on any of its eight sides: island.mjs draws grass under it, which
 // the texture shows where the coast has grown out over it
 export function coastal(s,i,W,H){
  if(s.t[i]!='~')return false

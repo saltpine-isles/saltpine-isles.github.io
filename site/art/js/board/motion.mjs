@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 · Copyright 2026 Mechanacor3 (https://github.com/saltpine-isles)
 // Motion and life on the Islands view: wind, swaying trees, waving flags, chimney smoke,
 // rolling ships, wakes, gulls and glints on the water. Drawing helpers only: each takes the
-// 2D context and the clock in seconds, and view.mjs decides where things go. Nothing here
+// 2D context and the clock in seconds, and island.mjs decides where things go. Nothing here
 // touches game state, so it costs the server and the network nothing.
 
 // The wind blows toward screen right. Gust fronts roll across the map from the west every
@@ -117,7 +117,7 @@ export function glint(g,t,seed){
  g.restore()
 }
 
-// See-through mountains (view.mjs): seconds to fade away, to wait once you have left, and to fade back in.
+// See-through mountains (island.mjs): seconds to fade away, to wait once you have left, and to fade back in.
 // q: the mountain's own state; there: how far behind it the pointer is, 0 … 1 (soft at the edges); keen: the
 // pointer is on something worth seeing; held: the map is being dragged, so it waits. Returns 0 (solid) … 1.
 export const VEIL={off:.25,wait:.9,on:.8}

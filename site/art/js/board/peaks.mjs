@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 · Copyright 2026 Mechanacor3 (https://github.com/saltpine-isles)
 // The mountains of the Modelled board: the walk's own hills (town.mjs says how high the land lies, scene3d.mjs
-// paints it), seen from the board's side. The board packs rock into blocks (view.mjs, mountains); each block is one
+// paints it), seen from the board's side. The board packs rock into blocks (island.mjs, mountains); each block is one
 // picture. Neighbors overlap by a hair, so that no line shows where two of them meet.
 import {W,H,derive} from '../../../js/world/rules.mjs'
 import {TW,PX} from '../models/pixel.mjs'

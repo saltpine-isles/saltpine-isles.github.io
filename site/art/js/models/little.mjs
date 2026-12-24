@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 · Copyright 2026 Mechanacor3 (https://github.com/saltpine-isles)
 // The little things of the Modelled style, as models: trees here, ships and what lies on the shore below. Each is
-// painted once for every side and set on the board by art.mjs and view.mjs.
+// painted once for every side and set on the board by art.mjs and island.mjs.
 //   little[id]            {n: how many variants, sides: how many ways round it is worth painting, plot: 1 for what fills a tile}
 //   recipe(id, v)         {plot, make, smoke: null, w, h, ax, ay} for painted() of stage.mjs: the cell in board pixels,
 //                         and in it the foot. The same object for the same thing every time

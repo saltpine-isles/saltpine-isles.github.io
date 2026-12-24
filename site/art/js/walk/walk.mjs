@@ -183,8 +183,9 @@ function vessel(id,x,y,z,face){
  for(const [a,b,t0] of p.l){const k=(performance.now()-t0)/2600;scene.puff(a,b,WATER+.015,.1+k*.26,.4*(1-k))}return true
 }
 const wakes=new Map()
-function step(dt){
- if(trip&&!trip.done)return voyage(dt)
+// real: the time that passed, where dt is cut short so that nobody walks through a wall. The boat keeps to the clock
+function step(dt,real){
+ if(trip&&!trip.done)return voyage(real)
  if(afloat())return row(dt)
  let f=0,r=0;const on=(...k)=>k.some(c=>held.has(c));if(on('KeyW','ArrowUp'))f++;if(on('KeyS','ArrowDown'))f--;if(on('KeyD','ArrowRight'))r++;if(on('KeyA','ArrowLeft'))r--
  let hurry=on('ShiftLeft','ShiftRight');if(stick.id!=null){f-=stick.y;r+=stick.x;hurry||=Math.hypot(stick.x,stick.y)>.93}if(still())f=r=0;if(form>=0)hurry=false // a barrel does not run
@@ -611,7 +612,7 @@ let titled=-2
 function title(){const i=at(Math.floor(you.x),Math.floor(you.y)),k=i<0?-1:s.isle[i];if(k==titled||k<0)return;titled=k;$('title').textContent='A walk on '+(s.isles[k]?.name||'the shore')}
 
 // --- a frame ----------------------------------------------------------------------------------------------------
-const view=$('view');let last=0,scale=Math.min(devicePixelRatio||1,1.5),slow=0,fast=0,frames=0
+const view=$('view');let last=0,scale=Math.min(devicePixelRatio||1,1.5),slow=0,fast=0,frames=0,ripe=0,dark=0 // ripe: frames painted behind the curtain; dark: since when it is down
 function camera(dt){
  const bye=goodbye();if(bye)return bye
  const top=you.show+TALL*(cam.eyes?.86:.95)+(afloat()&&!cam.eyes?.3:0),want=afloat()||trip&&!trip.done?Math.max(2.3,cam.dist):cam.dist;if(cam.eyes)return {eye:[you.x+Math.cos(cam.yaw)*.03,you.y+Math.sin(cam.yaw)*.03,Math.max(top,WATER+.03)],yaw:cam.yaw,pitch:cam.pitch}
@@ -643,14 +644,16 @@ function frame(now){
  // a slower machine gets a coarser picture rather than a slower walk
  if(!curtain&&raw<4){if(raw>.036)slow+=raw>.12?12:1;else if(raw<.02)fast++;if(slow>45){slow=fast=0;scale=Math.max(.45,scale*.8)}else if(fast>600){slow=fast=0;scale=Math.min(devicePixelRatio||1,1.5,scale*1.15)}}
  const w=Math.max(1,Math.round(view.clientWidth*scale)),h=Math.max(1,Math.round(view.clientHeight*scale));if(view.width!=w||view.height!=h){view.width=w;view.height=h}
- const t=now/1000;gaze();if(!curtain){step(dt);ashore(now)}develop(t);scene.look({...camera(dt),time:t%3600});scene.mow(you.x,you.y)
+ const t=now/1000;gaze();if(!curtain){step(dt,Math.min(1,raw));ashore(now)}develop(t);scene.look({...camera(dt),time:t%3600});scene.mow(you.x,you.y)
  let missing=scenery(around(),you.x,you.y,t)
  folk(curtain?0:dt);company(dt,now);flocks(dt,t);shepherd(t,dt);fleet(dt,t);toys(t,dt);tell(now)
  if(curtain){if(!stand_(mine(),0,you.x,you.y,you.show,you.face)||!strides.has(mine().key))missing++} // you, ready to walk
  else if((!cam.eyes||afloat())&&vessel(self_,you.x,you.y,you.show,you.face)&&cam.eyes);
  else if(!cam.eyes&&cam.back>.2)if(form>=0&&!game?.lit)scene.put(shape(form),you.x,you.y,you.show,you.face,form<BEASTS?1:.82,.6);else stand_(arming()?armed(mine(),coat()):mine(),you.air?POSES:you.pace>.12?Math.floor(you.phase*POSES)%POSES:-1,you.x,you.y,you.show,you.face)
- const left=scene.work(curtain?60:7);if(curtain&&frames>2&&!missing){curtain=false;$('curtain').classList.add('up')}
- if(curtain){for(const m of scene.now.values())m.list.length=0;scene.now.clear();scene.puffs.length=0;return}
+ const left=scene.work(curtain?60:7);// The curtain goes up once all that is near stands, after two frames painted behind it: the first ones are slow.
+ // Who comes in by sea looks at the whole village from afar, so there everything is built first, within reason
+ if(!curtain)ripe=dark=0;else{dark||=now;if(frames>2&&!missing&&(!trip||trip.done||!left||now-dark>12e3)){if(++ripe>2){curtain=false;$('curtain').classList.add('up')}}else ripe=0}
+ if(curtain&&!ripe){for(const m of scene.now.values())m.list.length=0;scene.now.clear();scene.puffs.length=0;return}
  scene.paint();speak();if(frames%12==0){plate();title();if(game)board()}
 }
 // you: the person this browser chose in the wardrobe, else somebody in the company's color
