@@ -20,6 +20,8 @@ jobs:
           - cd engine && ONLY=ai node test/test.mjs -q
           - cd engine && node test/base.mjs
           - cd engine && node test/sea.mjs
+          - cd engine && node test/fog.mjs
+          - cd engine && node test/lights.mjs
           - cd engine && PART=1/1 node test/harm.mjs
           - node art/test/run.mjs engine
     steps:
